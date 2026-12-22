@@ -45,9 +45,14 @@ func hasWebSessionCookie(r *http.Request) bool {
 }
 
 func csrfExempt(path string) bool {
-	// Signed, single-use action forms carry their own unguessable capability and
-	// must also work when the approver already has an SA Portal session cookie.
-	return path == "/api/v1/auth/login" || path == "/api/v1/auth/mfa/verify" || strings.HasPrefix(path, "/api/v1/notification-actions/")
+	// Public auth/onboarding endpoints and signed single-use action forms must
+	// also work when the browser already holds an SA Portal session cookie.
+	return path == "/api/v1/auth/login" ||
+		path == "/api/v1/auth/mfa/verify" ||
+		path == "/api/v1/auth/forgot-password" ||
+		path == "/api/v1/auth/reset-password" ||
+		path == "/api/v1/candidates/register" ||
+		strings.HasPrefix(path, "/api/v1/notification-actions/")
 }
 
 // CSRF protects cookie-authenticated mutations. An explicit Origin allowlist
